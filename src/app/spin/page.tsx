@@ -113,12 +113,7 @@ function SpinPageContent() {
 
   return (
     <div className="relative min-h-screen bg-background transition-colors duration-500">
-      <DynamicHeader
-        step={step}
-        onBack={handleReset}
-        onToggleTheme={toggleTheme}
-        theme={theme as "dark" | "light"}
-      />
+      <DynamicHeader step={step} onBack={handleReset} />
 
       <div className="container relative z-10 mx-auto flex min-h-screen max-w-2xl flex-col px-4 py-8 pt-24">
         {/* Content */}

@@ -97,8 +97,8 @@ export default function Home() {
         </section>
 
         {/* Features / Hook Section */}
-        <section className="py-20 px-4 bg-secondary/30 border-y border-border/50 backdrop-blur-sm">
-          <div className="container mx-auto max-w-6xl">
+        <section className="py-20 px-6 bg-secondary/30 border-y border-border/50 backdrop-blur-sm">
+          <div className="w-full max-w-5xl mx-auto">
             <div className="grid md:grid-cols-3 gap-8">
               {[
                 {
