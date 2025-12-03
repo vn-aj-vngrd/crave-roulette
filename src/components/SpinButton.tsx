@@ -11,6 +11,8 @@ interface SpinButtonProps {
   label?: string;
 }
 
+import { motion, AnimatePresence } from "framer-motion";
+
 export function SpinButton({
   onClick,
   disabled,
@@ -18,28 +20,49 @@ export function SpinButton({
   label = "SPIN",
 }: SpinButtonProps) {
   return (
-    <div className="relative group">
-      {/* Glow effect */}
-      <div className="absolute -inset-4 rounded-full bg-primary/20 opacity-0 blur-xl transition-all duration-500 group-hover:opacity-100" />
-
+    <motion.div
+      initial={{ opacity: 0, scale: 0.9 }}
+      animate={{ opacity: 1, scale: 1 }}
+      whileHover={{ scale: 1.02 }}
+      whileTap={{ scale: 0.98 }}
+    >
       <Button
         size="lg"
         className={cn(
-          "relative h-20 w-20 rounded-full bg-primary text-primary-foreground text-lg font-bold tracking-widest shadow-lg transition-all hover:scale-105 hover:shadow-xl active:scale-95",
+          "h-12 min-w-[160px] rounded-full bg-primary text-primary-foreground text-sm font-bold tracking-[0.2em] uppercase shadow-md transition-all hover:bg-primary/90 hover:shadow-lg overflow-hidden",
           disabled && "opacity-50 cursor-not-allowed",
         )}
         onClick={onClick}
         disabled={disabled || loading}
       >
-        {loading ? (
-          <Loader2 className="h-6 w-6 animate-spin" />
-        ) : (
-          <span className="flex flex-col items-center">
-            {label}
-            <Sparkles className="h-3 w-3 mt-0.5 opacity-50" />
-          </span>
-        )}
+        <AnimatePresence mode="wait" initial={false}>
+          {loading ? (
+            <motion.div
+              key="loading"
+              initial={{ y: 20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -20, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="flex items-center gap-2"
+            >
+              <Loader2 className="h-4 w-4 animate-spin" />
+              <span className="animate-pulse">SPINNING...</span>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="idle"
+              initial={{ y: -20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 20, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="flex items-center gap-2"
+            >
+              <span>{label}</span>
+              <Sparkles className="h-3 w-3 opacity-70" />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </Button>
-    </div>
+    </motion.div>
   );
 }
