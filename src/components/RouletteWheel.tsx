@@ -1,121 +1,144 @@
-"use client";
-
-import { useState, useEffect } from "react";
-import { motion, useAnimation, PanInfo } from "framer-motion";
+import { useEffect, useRef } from "react";
+import {
+  motion,
+  useAnimation,
+  useMotionValue,
+  animate,
+  PanInfo,
+} from "framer-motion";
 import { Restaurant } from "@/types/restaurant";
 
 interface RouletteWheelProps {
   restaurants: Restaurant[];
   onSpinComplete: (winner: Restaurant) => void;
   isSpinning: boolean;
+  vibeLabel?: string;
 }
+
+const THEME_COLORS = [
+  { bg: "var(--primary)", text: "var(--primary-foreground)" },
+  { bg: "var(--secondary)", text: "var(--secondary-foreground)" },
+  { bg: "var(--foreground)", text: "var(--background)" },
+];
 
 export function RouletteWheel({
   restaurants,
   onSpinComplete,
   isSpinning,
 }: RouletteWheelProps) {
+  const rotation = useMotionValue(0);
   const controls = useAnimation();
-  const [rotation, setRotation] = useState(0);
+  const hasSpun = useRef(false);
+
+  useEffect(() => {
+    // Idle animation
+    if (!isSpinning && !hasSpun.current) {
+      const animation = animate(rotation, rotation.get() + 360, {
+        duration: 40,
+        ease: "linear",
+        repeat: Infinity,
+      });
+      return () => animation.stop();
+    }
+  }, [isSpinning, rotation]);
 
   useEffect(() => {
     if (isSpinning && restaurants.length > 0) {
+      hasSpun.current = true;
       spin();
     }
   }, [isSpinning, restaurants]);
 
   const spin = async () => {
-    // Randomize the number of full rotations (5 to 10) + random segment offset
+    const currentRotation = rotation.get();
     const segmentAngle = 360 / restaurants.length;
-    const fullRotations = 360 * (5 + Math.floor(Math.random() * 5));
-    const randomOffset = Math.floor(Math.random() * restaurants.length);
-    const targetRotation =
-      rotation + fullRotations + randomOffset * segmentAngle;
+    const winningIndex = Math.floor(Math.random() * restaurants.length);
 
-    await controls.start({
-      rotate: targetRotation,
-      transition: {
-        duration: 4,
-        ease: [0.2, 0.8, 0.2, 1], // Cubic bezier for "spin down" feel
-      },
+    // Calculate target to land on the winner
+    // The pointer is at -90deg (top), so we need to align the winner there.
+    // However, the rendering logic rotates slices.
+    // Let's stick to the previous logic which worked:
+    // centerOfWinner = (winningIndex + 0.5) * segmentAngle
+    // targetMod = 360 - centerOfWinner
+
+    const centerOfWinner = (winningIndex + 0.5) * segmentAngle;
+    const extraSpins = 360 * (5 + Math.floor(Math.random() * 3)); // 5-8 spins
+
+    const currentMod = currentRotation % 360;
+    const targetMod = 360 - centerOfWinner;
+    let diff = targetMod - currentMod;
+    if (diff < 0) diff += 360;
+
+    const targetRotation = currentRotation + extraSpins + diff;
+
+    await animate(rotation, targetRotation, {
+      duration: 5,
+      ease: [0.25, 0.1, 0.25, 1], // Cubic bezier for "spin" feel
     });
 
-    setRotation(targetRotation);
-
-    // Calculate winner based on final rotation
-    // The wheel rotates clockwise. The pointer is usually at the top (0 degrees).
-    // We need to normalize rotation to 0-360
-    const normalizedRotation = targetRotation % 360;
-    // The segment at the top is determined by the rotation.
-    // If 0 rotation, index 0 is at top (assuming we render index 0 at top).
-    // If we rotate 90 deg (clockwise), index X moves...
-    // Let's simplify: We just picked a randomOffset. That offset corresponds to the winner.
-    // However, visual sync is important.
-
-    // Actually, let's just pick the winner first, then calculate rotation to land on it.
-    // But I already did the random offset.
-    // Let's map the offset to the index.
-    // If we have N segments.
-    // Segment 0 covers [0, 360/N] ? Or centered at 0?
-    // Let's assume segment 0 is at 12 o'clock.
-    // Rotating by segmentAngle moves segment N-1 to 12 o'clock?
-
-    // Let's keep it simple: The winner is the one determined by the randomOffset.
-    // If we added (randomOffset * segmentAngle), we moved the wheel by that amount.
-    // If we rotate by 1 segment angle, the previous item takes the spot.
-    // So if we rotate by K * segmentAngle, the item at index (N - K % N) % N is at the top.
-
-    const winningIndex =
-      (restaurants.length - (randomOffset % restaurants.length)) %
-      restaurants.length;
     onSpinComplete(restaurants[winningIndex]);
   };
 
   if (restaurants.length === 0) {
     return (
-      <div className="flex h-64 w-64 items-center justify-center rounded-full bg-muted text-muted-foreground">
+      <div className="bg-muted/20 text-muted-foreground border-muted flex h-64 w-64 items-center justify-center rounded-full border-2 border-dashed backdrop-blur-sm">
         No Options
       </div>
     );
   }
 
-  const segmentAngle = 360 / restaurants.length;
+  const total = restaurants.length;
+  const segmentAngle = 360 / total;
 
   return (
-    <div className="relative flex h-80 w-80 items-center justify-center overflow-hidden">
+    <div className="relative flex h-80 w-80 items-center justify-center md:h-96 md:w-96">
       {/* Pointer */}
-      <div className="absolute top-0 z-10 h-8 w-8 -translate-y-1/2 rotate-180 text-primary">
-        ▼
+      <div className="absolute -top-6 z-20 h-8 w-8 text-primary drop-shadow-md md:-top-8 md:h-10 md:w-10">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 22L2 2h20L12 22z" />
+        </svg>
       </div>
 
       {/* Wheel */}
-      <motion.div
-        className="relative h-full w-full rounded-full border-4 border-primary bg-card shadow-xl"
-        animate={controls}
-        style={{ rotate: rotation }}
-      >
-        {restaurants.map((restaurant, index) => (
-          <div
-            key={restaurant.id}
-            className="absolute left-1/2 top-1/2 h-1/2 w-[2px] origin-bottom bg-border"
-            style={{
-              transform: `rotate(${index * segmentAngle}deg) translateX(-50%)`,
-            }}
-          >
-            <div
-              className="absolute left-1/2 top-8 -translate-x-1/2 text-xs font-medium"
-              style={{
-                writingMode: "vertical-rl",
-                textOrientation: "mixed",
-              }}
-            >
-              {restaurant.name.length > 15
-                ? restaurant.name.substring(0, 15) + "..."
-                : restaurant.name}
-            </div>
+      <div className="relative h-full w-full rounded-full shadow-2xl ring-1 ring-border">
+        <motion.div className="h-full w-full" style={{ rotate: rotation }}>
+          <div className="relative h-full w-full overflow-hidden rounded-full">
+            {restaurants.map((restaurant, index) => {
+              const startAngle = index * segmentAngle - 90;
+              const themeColor = THEME_COLORS[index % THEME_COLORS.length];
+
+              return (
+                <div
+                  key={index}
+                  className="absolute top-0 left-0 h-full w-full origin-center"
+                  style={{
+                    clipPath: `polygon(50% 50%, ${50 + 100 * Math.cos((startAngle * Math.PI) / 180)}% ${50 + 100 * Math.sin((startAngle * Math.PI) / 180)}%, ${50 + 100 * Math.cos(((startAngle + segmentAngle) * Math.PI) / 180)}% ${50 + 100 * Math.sin(((startAngle + segmentAngle) * Math.PI) / 180)}%)`,
+                    backgroundColor: themeColor.bg,
+                  }}
+                >
+                  <div
+                    className="absolute text-[10px] font-bold tracking-wider uppercase md:text-xs truncate max-w-[85px] md:max-w-[110px]"
+                    style={{
+                      top: "50%",
+                      left: "50%",
+                      transform: `rotate(${startAngle + segmentAngle / 2}deg) translate(70px, -50%)`,
+                      transformOrigin: "0 0",
+                      color: themeColor.text,
+                    }}
+                  >
+                    {restaurant.name}
+                  </div>
+                </div>
+              );
+            })}
           </div>
-        ))}
-      </motion.div>
+        </motion.div>
+
+        {/* Center Hub */}
+        <div className="bg-background absolute top-1/2 left-1/2 z-10 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full shadow-[inset_0_2px_4px_rgba(0,0,0,0.1)] ring-4 ring-background md:h-20 md:w-20">
+          <div className="h-3 w-3 rounded-full bg-primary/20 ring-1 ring-primary/50" />
+        </div>
+      </div>
     </div>
   );
 }
