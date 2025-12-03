@@ -4,8 +4,18 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { Button } from "@/components/ui/button";
-import { MapPin, Utensils, Sparkles } from "lucide-react";
+import {
+  MapPin,
+  Sparkles,
+  ArrowRight,
+  Zap,
+  Heart,
+  Shuffle,
+} from "lucide-react";
 import { motion } from "framer-motion";
+import { ParticlesBackground } from "@/components/ParticlesBackground";
+import { LandingHeader } from "@/components/LandingHeader";
+import { LandingFooter } from "@/components/LandingFooter";
 
 export default function Home() {
   const { lat, lng, error, loading } = useGeolocation();
@@ -25,68 +35,111 @@ export default function Home() {
   if (!mounted) return null;
 
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden p-6 text-center">
-      {/* Background Decor */}
-      <div className="absolute -left-20 -top-20 h-96 w-96 rounded-full bg-primary/10 blur-3xl filter" />
-      <div className="absolute -bottom-20 -right-20 h-96 w-96 rounded-full bg-secondary/10 blur-3xl filter" />
+    <div className="relative min-h-screen flex flex-col bg-background text-foreground overflow-hidden selection:bg-primary/20">
+      <ParticlesBackground />
+      <LandingHeader />
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, ease: "easeOut" }}
-        className="z-10 max-w-2xl"
-      >
-        <div className="mb-6 flex justify-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/20 text-primary shadow-lg shadow-primary/10 backdrop-blur-sm">
-            <Utensils className="h-8 w-8" />
-          </div>
-        </div>
+      <main className="flex-1 flex flex-col">
+        {/* Hero Section */}
+        <section className="relative flex flex-col items-center justify-center pt-32 pb-20 px-4 text-center lg:pt-48 lg:pb-32">
+          {/* Background Glows */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/5 rounded-full blur-3xl -z-10 pointer-events-none" />
 
-        <h1 className="mb-6 text-5xl font-black tracking-tight text-foreground lg:text-7xl">
-          Crave <span className="text-primary">Roulette</span>
-        </h1>
-
-        <p className="mb-10 text-xl text-muted-foreground lg:text-2xl">
-          Stop scrolling. Start eating. <br />
-          Let AI decide your next meal.
-        </p>
-
-        <div className="flex flex-col items-center space-y-6">
-          {loading ? (
-            <div className="flex items-center space-x-3 rounded-full bg-secondary/50 px-6 py-3 text-muted-foreground backdrop-blur-md">
-              <MapPin className="h-5 w-5 animate-bounce text-primary" />
-              <span className="font-medium">Locating you...</span>
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+            className="max-w-4xl mx-auto space-y-8 relative z-10"
+          >
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-secondary/50 border border-border/50 backdrop-blur-sm text-sm font-medium text-muted-foreground mb-4">
+              <Sparkles className="w-4 h-4 text-primary" />
+              <span>AI-Powered Dining Decisions</span>
             </div>
-          ) : error ? (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="max-w-xs rounded-xl bg-destructive/10 p-6 text-destructive backdrop-blur-md border border-destructive/20"
-            >
-              <p className="font-bold">Location Error</p>
-              <p className="mt-1 text-sm opacity-90">{error}</p>
-              <p className="mt-3 text-xs opacity-75">
-                Please enable location services to continue.
-              </p>
-            </motion.div>
-          ) : (
-            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-              <Button
-                size="lg"
-                className="h-16 rounded-full bg-primary px-10 text-xl font-bold text-primary-foreground shadow-xl shadow-primary/20 hover:bg-primary/90"
-                onClick={handleStart}
-              >
-                <Sparkles className="mr-2 h-5 w-5" />
-                Start Deciding
-              </Button>
-            </motion.div>
-          )}
-        </div>
-      </motion.div>
 
-      <div className="absolute bottom-6 text-xs text-muted-foreground/50">
-        Powered by Gemini AI & TomTom
-      </div>
-    </main>
+            <h1 className="text-6xl md:text-8xl font-black tracking-tighter leading-[0.9]">
+              Decide <br />
+              <span className="text-transparent bg-clip-text bg-linear-to-r from-primary to-purple-600">
+                What to Eat
+              </span>
+            </h1>
+
+            <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+              Stop the endless scrolling. Tell us your vibe, and let fate (and
+              AI) decide your next meal in seconds.
+            </p>
+
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+              {loading ? (
+                <Button
+                  size="lg"
+                  disabled
+                  className="h-14 px-8 rounded-full text-lg"
+                >
+                  <MapPin className="mr-2 h-5 w-5 animate-bounce" />
+                  Locating you...
+                </Button>
+              ) : error ? (
+                <div className="text-destructive font-medium bg-destructive/10 px-6 py-3 rounded-full border border-destructive/20">
+                  {error}
+                </div>
+              ) : (
+                <Button
+                  size="lg"
+                  onClick={handleStart}
+                  className="h-14 px-10 rounded-full text-lg font-bold bg-primary hover:bg-primary/90 shadow-lg shadow-primary/25 hover:shadow-primary/40 transition-all hover:scale-105"
+                >
+                  Start Spinning
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Button>
+              )}
+            </div>
+          </motion.div>
+        </section>
+
+        {/* Features / Hook Section */}
+        <section className="py-20 px-4 bg-secondary/30 border-y border-border/50 backdrop-blur-sm">
+          <div className="container mx-auto max-w-6xl">
+            <div className="grid md:grid-cols-3 gap-8">
+              {[
+                {
+                  icon: Zap,
+                  title: "Instant Decisions",
+                  desc: "No more 30-minute debates. Get a curated pick in seconds.",
+                },
+                {
+                  icon: Heart,
+                  title: "Vibe Matched",
+                  desc: "Romantic date? Quick bite? We find spots that match your mood.",
+                },
+                {
+                  icon: Shuffle,
+                  title: "Discover Gems",
+                  desc: "Break your routine. Find highly-rated local favorites you missed.",
+                },
+              ].map((feature, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.1 }}
+                  className="p-8 rounded-3xl bg-background/50 border border-border/50 hover:border-primary/20 transition-colors"
+                >
+                  <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary mb-6">
+                    <feature.icon className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-xl font-bold mb-3">{feature.title}</h3>
+                  <p className="text-muted-foreground leading-relaxed">
+                    {feature.desc}
+                  </p>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <LandingFooter />
+    </div>
   );
 }
