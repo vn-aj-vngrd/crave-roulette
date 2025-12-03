@@ -53,19 +53,19 @@ export function ParticlesBackground() {
       constructor() {
         this.x = Math.random() * canvas!.width;
         this.y = Math.random() * canvas!.height;
-        this.speedX = Math.random() * 0.5 - 0.25;
-        this.speedY = Math.random() * 0.5 - 0.25;
-        this.opacity = Math.random() * 0.3 + 0.05; // Lower opacity for subtlety
+        this.speedX = Math.random() * 0.8 - 0.4; // Increased speed range
+        this.speedY = Math.random() * 0.8 - 0.4;
+        this.opacity = Math.random() * 0.3 + 0.05;
         this.rotation = Math.random() * 360;
-        this.rotationSpeed = (Math.random() - 0.5) * 0.02;
+        this.rotationSpeed = (Math.random() - 0.5) * 0.03; // Slightly faster rotation
 
-        // 20% chance to be a food emoji, otherwise a dot
-        if (Math.random() < 0.2) {
+        // 15% chance to be a food emoji (reduced slightly for performance)
+        if (Math.random() < 0.15) {
           this.emoji =
             FOOD_EMOJIS[Math.floor(Math.random() * FOOD_EMOJIS.length)];
-          this.size = Math.random() * 14 + 10; // Size for emojis
+          this.size = Math.random() * 14 + 10;
         } else {
-          this.size = Math.random() * 2 + 0.5; // Size for dots
+          this.size = Math.random() * 2 + 0.5;
         }
       }
 
@@ -79,37 +79,12 @@ export function ParticlesBackground() {
         if (this.y > canvas!.height + 20) this.y = -20;
         if (this.y < -20) this.y = canvas!.height + 20;
       }
-
-      draw() {
-        if (!ctx) return;
-
-        ctx.save();
-        ctx.globalAlpha = this.opacity;
-
-        if (this.emoji) {
-          ctx.translate(this.x, this.y);
-          ctx.rotate(this.rotation);
-          ctx.font = `${this.size}px Arial`;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          // Use grayscale filter for minimal look if desired, or just keep opacity low
-          ctx.fillText(this.emoji, 0, 0);
-        } else {
-          ctx.fillStyle =
-            theme === "dark" ? `rgba(255, 255, 255, 1)` : `rgba(0, 0, 0, 1)`;
-          ctx.beginPath();
-          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        ctx.restore();
-      }
     }
 
     const init = () => {
       particles = [];
       const numberOfParticles = Math.floor(
-        (canvas.width * canvas.height) / 10000, // Slightly less dense
+        (canvas.width * canvas.height) / 12000, // Adjusted density
       );
       for (let i = 0; i < numberOfParticles; i++) {
         particles.push(new Particle());
@@ -118,10 +93,37 @@ export function ParticlesBackground() {
 
     const animate = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Separate drawing for performance optimization
+      // Draw dots first (batch)
+      ctx.fillStyle =
+        theme === "dark" ? "rgba(255, 255, 255, 1)" : "rgba(0, 0, 0, 1)";
+
       particles.forEach((particle) => {
         particle.update();
-        particle.draw();
+        if (!particle.emoji) {
+          ctx.globalAlpha = particle.opacity;
+          ctx.beginPath();
+          ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
       });
+
+      // Draw emojis second (individually as they need rotation)
+      particles.forEach((particle) => {
+        if (particle.emoji) {
+          ctx.save();
+          ctx.globalAlpha = particle.opacity;
+          ctx.translate(particle.x, particle.y);
+          ctx.rotate(particle.rotation);
+          ctx.font = `${particle.size}px Arial`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(particle.emoji, 0, 0);
+          ctx.restore();
+        }
+      });
+
       animationFrameId = requestAnimationFrame(animate);
     };
 

@@ -19,7 +19,7 @@ export function LandingHeader() {
             <Utensils className="h-5 w-5" />
           </div>
           <span className="text-lg font-bold tracking-tight">
-            CraveRoulette
+            Crave Roulette
           </span>
         </div>
 
