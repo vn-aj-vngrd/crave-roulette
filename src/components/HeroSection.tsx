@@ -29,7 +29,7 @@ export function HeroSection({ loading, error, onStart }: HeroSectionProps) {
 
         <h1 className="text-6xl md:text-8xl font-black tracking-tighter leading-[0.9]">
           Decide <br />
-          <span className="text-transparent bg-clip-text bg-linear-to-r from-primary to-purple-600">
+          <span className="text-transparent bg-clip-text bg-linear-to-r from-primary to-orange-500">
             What to Eat
           </span>
         </h1>
