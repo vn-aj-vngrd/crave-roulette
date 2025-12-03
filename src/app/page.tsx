@@ -15,6 +15,7 @@ import {
 import { motion } from "framer-motion";
 import { LandingHeader } from "@/components/LandingHeader";
 import { LandingFooter } from "@/components/LandingFooter";
+import { StartButton } from "@/components/StartButton";
 
 export default function Home() {
   const { lat, lng, error, loading } = useGeolocation();
@@ -67,29 +68,11 @@ export default function Home() {
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
-              {loading ? (
-                <Button
-                  size="lg"
-                  disabled
-                  className="h-14 px-8 rounded-full text-lg"
-                >
-                  <MapPin className="mr-2 h-5 w-5 animate-bounce" />
-                  Locating you...
-                </Button>
-              ) : error ? (
-                <div className="text-destructive font-medium bg-destructive/10 px-6 py-3 rounded-full border border-destructive/20">
-                  {error}
-                </div>
-              ) : (
-                <Button
-                  size="lg"
-                  onClick={handleStart}
-                  className="h-14 px-10 rounded-full text-lg font-bold bg-primary hover:bg-primary/90 shadow-lg shadow-primary/25 hover:shadow-primary/40 transition-all hover:scale-105"
-                >
-                  Start Spinning
-                  <ArrowRight className="ml-2 h-5 w-5" />
-                </Button>
-              )}
+              <StartButton
+                loading={loading}
+                error={error}
+                onClick={handleStart}
+              />
             </div>
           </motion.div>
         </section>
