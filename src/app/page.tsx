@@ -13,7 +13,6 @@ import {
   Shuffle,
 } from "lucide-react";
 import { motion } from "framer-motion";
-import { ParticlesBackground } from "@/components/ParticlesBackground";
 import { LandingHeader } from "@/components/LandingHeader";
 import { LandingFooter } from "@/components/LandingFooter";
 
@@ -36,7 +35,6 @@ export default function Home() {
 
   return (
     <div className="relative min-h-screen flex flex-col bg-background text-foreground overflow-hidden selection:bg-primary/20">
-      <ParticlesBackground />
       <LandingHeader />
 
       <main className="flex-1 flex flex-col">
