@@ -14,6 +14,7 @@ import { Restaurant } from "@/types/restaurant";
 import { ArrowLeft, RefreshCw, ThumbsDown, Moon, Sun } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { DynamicHeader } from "@/components/DynamicHeader";
+import { useTheme } from "next-themes";
 
 function SpinPageContent() {
   const searchParams = useSearchParams();
@@ -30,29 +31,21 @@ function SpinPageContent() {
   const [vetoedIds, setVetoedIds] = useState<Set<string>>(new Set());
   const [isSpinning, setIsSpinning] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+
+  const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    // Check system preference or local storage
-    if (typeof window !== "undefined") {
-      const isDark = document.documentElement.classList.contains("dark");
-      setTheme(isDark ? "dark" : "light");
-    }
-
-    const handleMouseMove = (e: MouseEvent) => {
-      setMousePosition({ x: e.clientX, y: e.clientY });
-    };
-
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
+    setMounted(true);
   }, []);
 
   const toggleTheme = () => {
-    const newTheme = theme === "dark" ? "light" : "dark";
-    setTheme(newTheme);
-    document.documentElement.classList.toggle("dark");
+    setTheme(theme === "dark" ? "light" : "dark");
   };
+
+  // ... rest of the component ...
+
+  if (!mounted) return null; // Avoid hydration mismatch
 
   const handleVibeSelect = async (vibe: Vibe) => {
     setSelectedVibe(vibe);
@@ -124,7 +117,7 @@ function SpinPageContent() {
         step={step}
         onBack={handleReset}
         onToggleTheme={toggleTheme}
-        theme={theme}
+        theme={theme as "dark" | "light"}
       />
 
       <div className="container relative z-10 mx-auto flex min-h-screen max-w-2xl flex-col px-4 py-8 pt-24">
