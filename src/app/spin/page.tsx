@@ -13,6 +13,7 @@ import { Vibe } from "@/types/vibe";
 import { Restaurant } from "@/types/restaurant";
 import { ArrowLeft, RefreshCw, ThumbsDown, Moon, Sun } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { DynamicHeader } from "@/components/DynamicHeader";
 
 function SpinPageContent() {
   const searchParams = useSearchParams();
@@ -119,39 +120,14 @@ function SpinPageContent() {
 
   return (
     <div className="relative min-h-screen bg-background transition-colors duration-500">
-      <div className="container relative z-10 mx-auto flex min-h-screen max-w-2xl flex-col px-4 py-8">
-        {/* Header */}
-        <div className="mb-12 flex items-center justify-between">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={handleReset}
-            className="rounded-full hover:bg-secondary"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
+      <DynamicHeader
+        step={step}
+        onBack={handleReset}
+        onToggleTheme={toggleTheme}
+        theme={theme}
+      />
 
-          <h1 className="text-xl font-bold tracking-tight text-foreground uppercase">
-            {step === "vibe" && "Choose Vibe"}
-            {step === "loading" && "Curating"}
-            {step === "spin" && "Spin"}
-            {step === "result" && "Match Found"}
-          </h1>
-
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={toggleTheme}
-            className="rounded-full hover:bg-secondary"
-          >
-            {theme === "dark" ? (
-              <Sun className="h-5 w-5" />
-            ) : (
-              <Moon className="h-5 w-5" />
-            )}
-          </Button>
-        </div>
-
+      <div className="container relative z-10 mx-auto flex min-h-screen max-w-2xl flex-col px-4 py-8 pt-24">
         {/* Content */}
         <div className="flex flex-1 flex-col items-center justify-center pb-12">
           <AnimatePresence mode="wait">
