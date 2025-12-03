@@ -16,6 +16,8 @@ import { motion } from "framer-motion";
 import { LandingHeader } from "@/components/LandingHeader";
 import { LandingFooter } from "@/components/LandingFooter";
 import { StartButton } from "@/components/StartButton";
+import { HeroSection } from "@/components/HeroSection";
+import { FeatureCard } from "@/components/FeatureCard";
 
 export default function Home() {
   const { lat, lng, error, loading } = useGeolocation();
@@ -37,45 +39,8 @@ export default function Home() {
   return (
     <div className="relative min-h-screen flex flex-col bg-background text-foreground overflow-hidden selection:bg-primary/20">
       <LandingHeader />
-
       <main className="flex-1 flex flex-col">
-        {/* Hero Section */}
-        <section className="relative flex flex-col items-center justify-center pt-32 pb-20 px-4 text-center lg:pt-48 lg:pb-32">
-          {/* Background Glows */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/5 rounded-full blur-3xl -z-10 pointer-events-none" />
-
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            className="max-w-4xl mx-auto space-y-8 relative z-10"
-          >
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-secondary/50 border border-border/50 backdrop-blur-sm text-sm font-medium text-muted-foreground mb-4">
-              <Sparkles className="w-4 h-4 text-primary" />
-              <span>AI-Powered Dining Decisions</span>
-            </div>
-
-            <h1 className="text-6xl md:text-8xl font-black tracking-tighter leading-[0.9]">
-              Decide <br />
-              <span className="text-transparent bg-clip-text bg-linear-to-r from-primary to-purple-600">
-                What to Eat
-              </span>
-            </h1>
-
-            <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Stop the endless scrolling. Tell us your vibe, and let fate (and
-              AI) decide your next meal in seconds.
-            </p>
-
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
-              <StartButton
-                loading={loading}
-                error={error}
-                onClick={handleStart}
-              />
-            </div>
-          </motion.div>
-        </section>
+        <HeroSection loading={loading} error={error} onStart={handleStart} />
 
         {/* Features / Hook Section */}
         <section className="py-20 px-6 bg-secondary/30 border-y border-border/50 backdrop-blur-sm">
@@ -98,28 +63,18 @@ export default function Home() {
                   desc: "Break your routine. Find highly-rated local favorites you missed.",
                 },
               ].map((feature, i) => (
-                <motion.div
+                <FeatureCard
                   key={i}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.1 }}
-                  className="p-8 rounded-3xl bg-background/50 border border-border/50 hover:border-primary/20 transition-colors"
-                >
-                  <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary mb-6">
-                    <feature.icon className="w-6 h-6" />
-                  </div>
-                  <h3 className="text-xl font-bold mb-3">{feature.title}</h3>
-                  <p className="text-muted-foreground leading-relaxed">
-                    {feature.desc}
-                  </p>
-                </motion.div>
+                  icon={feature.icon}
+                  title={feature.title}
+                  description={feature.desc}
+                  delay={i * 0.1}
+                />
               ))}
             </div>
           </div>
         </section>
       </main>
-
       <LandingFooter />
     </div>
   );
