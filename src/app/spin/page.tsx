@@ -5,7 +5,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { RefreshCw, ThumbsDown } from "lucide-react";
+import { Check, RefreshCw, ThumbsDown } from "lucide-react";
 
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { LocationSelector } from "@/components/LocationSelector";
@@ -15,6 +15,8 @@ import { SpinButton } from "@/components/SpinButton";
 import { SpinHeader } from "@/components/SpinHeader";
 import { VibeSelector } from "@/components/VibeSelector";
 import { Button } from "@/components/ui/button";
+
+import { cn } from "@/lib/utils";
 
 import { Restaurant } from "@/types/restaurant";
 import { Vibe } from "@/types/vibe";
