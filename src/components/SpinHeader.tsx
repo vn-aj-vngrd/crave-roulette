@@ -6,7 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 
-interface DynamicHeaderProps {
+interface SpinHeaderProps {
   step: "vibe" | "loading" | "spin" | "result";
   onBack: () => void;
 }
@@ -18,7 +18,7 @@ const TITLES = {
   result: "Match Found",
 };
 
-export function DynamicHeader({ step, onBack }: DynamicHeaderProps) {
+export function SpinHeader({ step, onBack }: SpinHeaderProps) {
   return (
     <div className="pointer-events-none fixed top-6 right-0 left-0 z-50 flex justify-center px-4">
       <motion.div
@@ -37,7 +37,7 @@ export function DynamicHeader({ step, onBack }: DynamicHeaderProps) {
           <ArrowLeft className="h-5 w-5" />
         </Button>
 
-        <div className="relative flex h-10 items-center justify-center overflow-hidden px-4">
+        <div className="relative flex h-10 w-40 items-center justify-center px-4">
           <AnimatePresence mode="wait">
             <motion.span
               key={step}

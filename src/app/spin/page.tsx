@@ -7,11 +7,11 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { RefreshCw, ThumbsDown } from "lucide-react";
 
-import { DynamicHeader } from "@/components/DynamicHeader";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { RestaurantCard } from "@/components/RestaurantCard";
 import { RouletteWheel } from "@/components/RouletteWheel";
 import { SpinButton } from "@/components/SpinButton";
+import { SpinHeader } from "@/components/SpinHeader";
 import { VibeSelector } from "@/components/VibeSelector";
 import { Button } from "@/components/ui/button";
 
@@ -111,8 +111,9 @@ function SpinPageContent() {
   };
 
   return (
-    <div className="bg-background relative min-h-screen transition-colors duration-500">
-      <DynamicHeader step={step} onBack={handleReset} />
+    <div className="bg-background relative min-h-screen overflow-hidden transition-colors duration-500">
+      <div className="from-primary/5 via-background to-background pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,var(--tw-gradient-stops))]" />
+      <SpinHeader step={step} onBack={handleReset} />
 
       <div className="relative z-10 container mx-auto flex min-h-screen max-w-2xl flex-col px-4 py-8 pt-24">
         {/* Content */}
@@ -135,8 +136,21 @@ function SpinPageContent() {
                 initial={{ opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.98 }}
-                className="flex w-full justify-center"
+                className="flex w-full flex-col items-center space-y-8"
               >
+                <div className="space-y-2 text-center">
+                  <h1 className="text-3xl font-black tracking-tight md:text-4xl">
+                    What's the{" "}
+                    <span className="from-primary bg-linear-to-r to-orange-500 bg-clip-text text-transparent">
+                      Vibe
+                    </span>
+                    ?
+                  </h1>
+                  <p className="text-muted-foreground text-sm md:text-base">
+                    Select a mood to let AI curate your perfect meal.
+                  </p>
+                </div>
+
                 <VibeSelector
                   selectedVibe={selectedVibe}
                   onSelect={handleVibeSelect}
