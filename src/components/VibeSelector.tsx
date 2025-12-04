@@ -19,7 +19,12 @@ export function VibeSelector({ selectedVibe, onSelect }: VibeSelectorProps) {
           key={vibe.id}
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: index * 0.03, duration: 0.4 }}
+          transition={{
+            opacity: { delay: index * 0.03, duration: 0.4 },
+            layout: { duration: 0.2 },
+            scale: { duration: 0.1 }, // Instant hover
+            y: { duration: 0.1 }, // Instant hover
+          }}
           whileHover={{ scale: 1.05, y: -5 }}
           whileTap={{ scale: 0.98 }}
           onClick={() => onSelect(vibe)}
