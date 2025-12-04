@@ -1,10 +1,11 @@
 "use server";
 
 import { GoogleGenerativeAI } from "@google/generative-ai";
+
+import { GeminiResponse } from "@/types/gemini";
 import { Restaurant } from "@/types/restaurant";
 import { TomTomResponse, TomTomResult } from "@/types/tomtom";
 import { Vibe } from "@/types/vibe";
-import { GeminiResponse } from "@/types/gemini";
 
 const TOMTOM_API_KEY = process.env.TOMTOM_API_KEY;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;

@@ -1,9 +1,10 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { Utensils, Github } from "lucide-react";
 import { motion } from "framer-motion";
+import { Github, Utensils } from "lucide-react";
+
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { Button } from "@/components/ui/button";
 
 export function LandingHeader() {
   return (
@@ -11,11 +12,11 @@ export function LandingHeader() {
       initial={{ y: -20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.5 }}
-      className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-4 backdrop-blur-md bg-background/50 border-b border-border/40"
+      className="bg-background/50 border-border/40 fixed top-0 right-0 left-0 z-50 flex items-center justify-between border-b px-6 py-4 backdrop-blur-md"
     >
-      <div className="flex items-center justify-between w-full max-w-5xl mx-auto">
+      <div className="mx-auto flex w-full max-w-5xl items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/20 text-primary">
+          <div className="bg-primary/20 text-primary flex h-8 w-8 items-center justify-center rounded-lg">
             <Utensils className="h-5 w-5" />
           </div>
           <span className="text-lg font-bold tracking-tight">

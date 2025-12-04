@@ -1,20 +1,24 @@
 "use client";
 
-import { useState, Suspense, useEffect } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
-import { VibeSelector } from "@/components/VibeSelector";
+import { Suspense, useEffect, useState } from "react";
+
+import { useRouter, useSearchParams } from "next/navigation";
+
+import { AnimatePresence, motion } from "framer-motion";
+import { RefreshCw, ThumbsDown } from "lucide-react";
+
+import { DynamicHeader } from "@/components/DynamicHeader";
+import { LoadingSpinner } from "@/components/LoadingSpinner";
+import { RestaurantCard } from "@/components/RestaurantCard";
 import { RouletteWheel } from "@/components/RouletteWheel";
 import { SpinButton } from "@/components/SpinButton";
-import { RestaurantCard } from "@/components/RestaurantCard";
-import { LoadingSpinner } from "@/components/LoadingSpinner";
+import { VibeSelector } from "@/components/VibeSelector";
 import { Button } from "@/components/ui/button";
-import { getTopPicks } from "@/app/actions";
-import { Vibe } from "@/types/vibe";
+
 import { Restaurant } from "@/types/restaurant";
-import { ArrowLeft, RefreshCw, ThumbsDown, Moon, Sun } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-import { DynamicHeader } from "@/components/DynamicHeader";
-import { useTheme } from "next-themes";
+import { Vibe } from "@/types/vibe";
+
+import { getTopPicks } from "@/app/actions";
 
 function SpinPageContent() {
   const searchParams = useSearchParams();
@@ -32,16 +36,11 @@ function SpinPageContent() {
   const [isSpinning, setIsSpinning] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
+    setMounted(true); // eslint-disable-line react-hooks/set-state-in-effect
   }, []);
-
-  const toggleTheme = () => {
-    setTheme(theme === "dark" ? "light" : "dark");
-  };
 
   // ... rest of the component ...
 
@@ -112,10 +111,10 @@ function SpinPageContent() {
   };
 
   return (
-    <div className="relative min-h-screen bg-background transition-colors duration-500">
+    <div className="bg-background relative min-h-screen transition-colors duration-500">
       <DynamicHeader step={step} onBack={handleReset} />
 
-      <div className="container relative z-10 mx-auto flex min-h-screen max-w-2xl flex-col px-4 py-8 pt-24">
+      <div className="relative z-10 container mx-auto flex min-h-screen max-w-2xl flex-col px-4 py-8 pt-24">
         {/* Content */}
         <div className="flex flex-1 flex-col items-center justify-center pb-12">
           <AnimatePresence mode="wait">
@@ -124,7 +123,7 @@ function SpinPageContent() {
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="mb-8 w-full rounded-lg bg-destructive/5 p-4 text-center text-sm font-medium text-destructive border border-destructive/10"
+                className="bg-destructive/5 text-destructive border-destructive/10 mb-8 w-full rounded-lg border p-4 text-center text-sm font-medium"
               >
                 {error}
               </motion.div>
@@ -136,7 +135,7 @@ function SpinPageContent() {
                 initial={{ opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.98 }}
-                className="w-full flex justify-center"
+                className="flex w-full justify-center"
               >
                 <VibeSelector
                   selectedVibe={selectedVibe}
@@ -154,9 +153,9 @@ function SpinPageContent() {
                 className="flex flex-col items-center space-y-8 text-center"
               >
                 <div className="relative">
-                  <LoadingSpinner className="relative h-12 w-12 text-primary" />
+                  <LoadingSpinner className="text-primary relative h-12 w-12" />
                 </div>
-                <p className="text-sm font-medium text-muted-foreground tracking-wide uppercase animate-pulse">
+                <p className="text-muted-foreground animate-pulse text-sm font-medium tracking-wide uppercase">
                   Curating options...
                 </p>
               </motion.div>
@@ -178,7 +177,7 @@ function SpinPageContent() {
                 />
                 {!isSpinning && <SpinButton onClick={handleSpin} />}
                 {isSpinning && (
-                  <p className="animate-pulse text-sm font-bold text-primary tracking-[0.2em] uppercase">
+                  <p className="text-primary animate-pulse text-sm font-bold tracking-[0.2em] uppercase">
                     Spinning...
                   </p>
                 )}
@@ -198,7 +197,7 @@ function SpinPageContent() {
                 <div className="flex w-full max-w-md space-x-3">
                   <Button
                     variant="outline"
-                    className="h-11 flex-1 rounded-lg border-border hover:bg-secondary hover:text-foreground transition-colors"
+                    className="border-border hover:bg-secondary hover:text-foreground h-11 flex-1 rounded-lg transition-colors"
                     onClick={handleVeto}
                   >
                     <ThumbsDown className="mr-2 h-4 w-4" />
@@ -206,7 +205,7 @@ function SpinPageContent() {
                   </Button>
                   <Button
                     variant="secondary"
-                    className="h-11 flex-1 rounded-lg bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors"
+                    className="bg-secondary text-secondary-foreground hover:bg-secondary/80 h-11 flex-1 rounded-lg transition-colors"
                     onClick={() => setStep("spin")}
                   >
                     <RefreshCw className="mr-2 h-4 w-4" />

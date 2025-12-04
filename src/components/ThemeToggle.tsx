@@ -1,17 +1,20 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { Moon, Sun } from "lucide-react";
-import { useTheme } from "next-themes";
-import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
+
+import { useTheme } from "next-themes";
+
+import { AnimatePresence, motion } from "framer-motion";
+import { Moon, Sun } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
 
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
+    setMounted(true); // eslint-disable-line react-hooks/set-state-in-effect
   }, []);
 
   if (!mounted) {
@@ -31,7 +34,7 @@ export function ThemeToggle() {
       variant="ghost"
       size="icon"
       onClick={toggleTheme}
-      className="h-10 w-10 rounded-full hover:bg-secondary/80 transition-colors relative overflow-hidden"
+      className="hover:bg-secondary/80 relative h-10 w-10 overflow-hidden rounded-full transition-colors"
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
@@ -40,7 +43,7 @@ export function ThemeToggle() {
           animate={{ scale: 1, opacity: 1, rotate: 0 }}
           exit={{ scale: 0.5, opacity: 0, rotate: 90 }}
           transition={{ duration: 0.2 }}
-          className="absolute inset-0 flex items-center justify-center"
+          className="absolute"
         >
           {theme === "dark" ? (
             <Sun className="h-5 w-5" />

@@ -1,11 +1,10 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-import { cn } from "@/lib/utils";
 
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { Button } from "@/components/ui/button";
 
 interface DynamicHeaderProps {
   step: "vibe" | "loading" | "spin" | "result";
@@ -21,19 +20,19 @@ const TITLES = {
 
 export function DynamicHeader({ step, onBack }: DynamicHeaderProps) {
   return (
-    <div className="fixed top-6 left-0 right-0 z-50 flex justify-center px-4 pointer-events-none">
+    <div className="pointer-events-none fixed top-6 right-0 left-0 z-50 flex justify-center px-4">
       <motion.div
         layout
         initial={{ y: -50, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
-        className="pointer-events-auto flex w-full max-w-2xl items-center justify-between rounded-full border border-border/40 bg-background/80 p-2 shadow-lg backdrop-blur-xl ring-1 ring-black/5 dark:ring-white/10"
+        className="border-border/40 bg-background/80 pointer-events-auto flex w-full max-w-2xl items-center justify-between rounded-full border p-2 shadow-lg ring-1 ring-black/5 backdrop-blur-xl dark:ring-white/10"
       >
         <Button
           variant="ghost"
           size="icon"
           onClick={onBack}
-          className="h-10 w-10 rounded-full hover:bg-secondary/80 transition-colors"
+          className="hover:bg-secondary/80 h-10 w-10 rounded-full transition-colors"
         >
           <ArrowLeft className="h-5 w-5" />
         </Button>
@@ -46,7 +45,7 @@ export function DynamicHeader({ step, onBack }: DynamicHeaderProps) {
               animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
               exit={{ y: -20, opacity: 0, filter: "blur(4px)" }}
               transition={{ type: "spring", stiffness: 500, damping: 30 }}
-              className="absolute text-sm font-bold tracking-widest uppercase text-foreground whitespace-nowrap"
+              className="text-foreground absolute text-sm font-bold tracking-widest whitespace-nowrap uppercase"
             >
               {TITLES[step]}
             </motion.span>

@@ -1,11 +1,11 @@
 export function LandingFooter() {
   return (
-    <footer className="w-full border-t border-border/40 bg-background/50 backdrop-blur-sm py-8 px-6">
-      <div className="w-full max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-        <div className="text-sm text-muted-foreground">
+    <footer className="border-border/40 bg-background/50 w-full border-t px-6 py-8 backdrop-blur-sm">
+      <div className="mx-auto flex w-full max-w-5xl flex-col items-center justify-between gap-4 md:flex-row">
+        <div className="text-muted-foreground text-sm">
           © {new Date().getFullYear()} Crave Roulette. All rights reserved.
         </div>
-        <div className="flex items-center gap-6 text-sm font-medium text-muted-foreground">
+        <div className="text-muted-foreground flex items-center gap-6 text-sm font-medium">
           <a href="#" className="hover:text-foreground transition-colors">
             Privacy
           </a>

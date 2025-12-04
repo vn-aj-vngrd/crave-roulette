@@ -1,7 +1,10 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { AnimatePresence, motion } from "framer-motion";
 import { Loader2, Sparkles } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+
 import { cn } from "@/lib/utils";
 
 interface SpinButtonProps {
@@ -10,8 +13,6 @@ interface SpinButtonProps {
   loading?: boolean;
   label?: string;
 }
-
-import { motion, AnimatePresence } from "framer-motion";
 
 export function SpinButton({
   onClick,
@@ -29,8 +30,8 @@ export function SpinButton({
       <Button
         size="lg"
         className={cn(
-          "h-12 min-w-[160px] rounded-full bg-primary text-primary-foreground text-sm font-bold tracking-[0.2em] uppercase shadow-md transition-all hover:bg-primary/90 hover:shadow-lg overflow-hidden",
-          disabled && "opacity-50 cursor-not-allowed",
+          "bg-primary text-primary-foreground hover:bg-primary/90 h-12 min-w-[160px] overflow-hidden rounded-full text-sm font-bold tracking-[0.2em] uppercase shadow-md transition-all hover:shadow-lg",
+          disabled && "cursor-not-allowed opacity-50",
         )}
         onClick={onClick}
         disabled={disabled || loading}

@@ -1,11 +1,7 @@
-import { useEffect, useRef } from "react";
-import {
-  motion,
-  useAnimation,
-  useMotionValue,
-  animate,
-  PanInfo,
-} from "framer-motion";
+import { useCallback, useEffect, useRef } from "react";
+
+import { animate, motion, useMotionValue } from "framer-motion";
+
 import { Restaurant } from "@/types/restaurant";
 
 interface RouletteWheelProps {
@@ -27,7 +23,6 @@ export function RouletteWheel({
   isSpinning,
 }: RouletteWheelProps) {
   const rotation = useMotionValue(0);
-  const controls = useAnimation();
   const hasSpun = useRef(false);
 
   useEffect(() => {
@@ -42,14 +37,7 @@ export function RouletteWheel({
     }
   }, [isSpinning, rotation]);
 
-  useEffect(() => {
-    if (isSpinning && restaurants.length > 0) {
-      hasSpun.current = true;
-      spin();
-    }
-  }, [isSpinning, restaurants]);
-
-  const spin = async () => {
+  const spin = useCallback(async () => {
     const currentRotation = rotation.get();
     const segmentAngle = 360 / restaurants.length;
     const winningIndex = Math.floor(Math.random() * restaurants.length);
@@ -77,7 +65,14 @@ export function RouletteWheel({
     });
 
     onSpinComplete(restaurants[winningIndex]);
-  };
+  }, [rotation, restaurants, onSpinComplete]);
+
+  useEffect(() => {
+    if (isSpinning && restaurants.length > 0) {
+      hasSpun.current = true;
+      spin();
+    }
+  }, [isSpinning, restaurants, spin]);
 
   if (restaurants.length === 0) {
     return (
@@ -93,14 +88,14 @@ export function RouletteWheel({
   return (
     <div className="relative flex h-80 w-80 items-center justify-center md:h-96 md:w-96">
       {/* Pointer */}
-      <div className="absolute -top-6 z-20 h-8 w-8 text-primary drop-shadow-md md:-top-8 md:h-10 md:w-10">
+      <div className="text-primary absolute -top-6 z-20 h-8 w-8 drop-shadow-md md:-top-8 md:h-10 md:w-10">
         <svg viewBox="0 0 24 24" fill="currentColor">
           <path d="M12 22L2 2h20L12 22z" />
         </svg>
       </div>
 
       {/* Wheel */}
-      <div className="relative h-full w-full rounded-full shadow-2xl ring-1 ring-border">
+      <div className="ring-border relative h-full w-full rounded-full shadow-2xl ring-1">
         <motion.div className="h-full w-full" style={{ rotate: rotation }}>
           <div className="relative h-full w-full overflow-hidden rounded-full">
             {restaurants.map((restaurant, index) => {
@@ -117,7 +112,7 @@ export function RouletteWheel({
                   }}
                 >
                   <div
-                    className="absolute text-[10px] font-bold tracking-wider uppercase md:text-xs truncate max-w-[85px] md:max-w-[110px]"
+                    className="absolute max-w-[85px] truncate text-[10px] font-bold tracking-wider uppercase md:max-w-[110px] md:text-xs"
                     style={{
                       top: "50%",
                       left: "50%",
@@ -135,8 +130,8 @@ export function RouletteWheel({
         </motion.div>
 
         {/* Center Hub */}
-        <div className="bg-background absolute top-1/2 left-1/2 z-10 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full shadow-[inset_0_2px_4px_rgba(0,0,0,0.1)] ring-4 ring-background md:h-20 md:w-20">
-          <div className="h-3 w-3 rounded-full bg-primary/20 ring-1 ring-primary/50" />
+        <div className="bg-background ring-background absolute top-1/2 left-1/2 z-10 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full shadow-[inset_0_2px_4px_rgba(0,0,0,0.1)] ring-4 md:h-20 md:w-20">
+          <div className="bg-primary/20 ring-primary/50 h-3 w-3 rounded-full ring-1" />
         </div>
       </div>
     </div>

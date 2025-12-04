@@ -1,23 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
+
 import { useRouter } from "next/navigation";
-import { useGeolocation } from "@/hooks/useGeolocation";
-import { Button } from "@/components/ui/button";
-import {
-  MapPin,
-  Sparkles,
-  ArrowRight,
-  Zap,
-  Heart,
-  Shuffle,
-} from "lucide-react";
-import { motion } from "framer-motion";
-import { LandingHeader } from "@/components/LandingHeader";
-import { LandingFooter } from "@/components/LandingFooter";
-import { StartButton } from "@/components/StartButton";
-import { HeroSection } from "@/components/HeroSection";
+
+import { Heart, Shuffle, Zap } from "lucide-react";
+
 import { FeatureCard } from "@/components/FeatureCard";
+import { HeroSection } from "@/components/HeroSection";
+import { LandingFooter } from "@/components/LandingFooter";
+import { LandingHeader } from "@/components/LandingHeader";
+
+import { useGeolocation } from "@/hooks/useGeolocation";
 
 export default function Home() {
   const { lat, lng, error, loading } = useGeolocation();
@@ -25,7 +19,7 @@ export default function Home() {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
+    setMounted(true); // eslint-disable-line react-hooks/set-state-in-effect
   }, []);
 
   const handleStart = () => {
@@ -37,15 +31,15 @@ export default function Home() {
   if (!mounted) return null;
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-background text-foreground overflow-hidden selection:bg-primary/20">
+    <div className="bg-background text-foreground selection:bg-primary/20 relative flex min-h-screen flex-col overflow-hidden">
       <LandingHeader />
-      <main className="flex-1 flex flex-col">
+      <main className="flex flex-1 flex-col">
         <HeroSection loading={loading} error={error} onStart={handleStart} />
 
         {/* Features / Hook Section */}
-        <section className="py-20 px-6 bg-secondary/30 border-y border-border/50 backdrop-blur-sm">
-          <div className="w-full max-w-5xl mx-auto">
-            <div className="grid md:grid-cols-3 gap-8">
+        <section className="bg-secondary/30 border-border/50 border-y px-6 py-20 backdrop-blur-sm">
+          <div className="mx-auto w-full max-w-5xl">
+            <div className="grid gap-8 md:grid-cols-3">
               {[
                 {
                   icon: Zap,

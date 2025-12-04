@@ -1,8 +1,10 @@
 "use client";
 
-import { VIBE_OPTIONS, Vibe } from "@/types/vibe";
-import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
+
+import { cn } from "@/lib/utils";
+
+import { VIBE_OPTIONS, Vibe } from "@/types/vibe";
 
 interface VibeSelectorProps {
   selectedVibe: Vibe | null;
@@ -24,11 +26,11 @@ export function VibeSelector({ selectedVibe, onSelect }: VibeSelectorProps) {
           className={cn(
             "group relative flex flex-col items-center justify-center overflow-hidden rounded-xl border p-4 text-center transition-all duration-200",
             selectedVibe?.id === vibe.id
-              ? "border-primary bg-primary/5 text-primary ring-1 ring-primary"
+              ? "border-primary bg-primary/5 text-primary ring-primary ring-1"
               : "border-border bg-card text-foreground hover:border-primary/30",
           )}
         >
-          <span className="mb-3 text-4xl filter grayscale transition-all duration-300 group-hover:grayscale-0 group-hover:scale-110">
+          <span className="mb-3 text-4xl grayscale filter transition-all duration-300 group-hover:scale-110 group-hover:grayscale-0">
             {vibe.emoji}
           </span>
 
@@ -36,7 +38,7 @@ export function VibeSelector({ selectedVibe, onSelect }: VibeSelectorProps) {
             {vibe.label}
           </h3>
 
-          <p className="text-[10px] font-medium text-muted-foreground line-clamp-2 px-2">
+          <p className="text-muted-foreground line-clamp-2 px-2 text-[10px] font-medium">
             {vibe.description}
           </p>
         </motion.button>
