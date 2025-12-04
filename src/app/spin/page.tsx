@@ -8,6 +8,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { RefreshCw, ThumbsDown } from "lucide-react";
 
 import { LoadingSpinner } from "@/components/LoadingSpinner";
+import { LocationSelector } from "@/components/LocationSelector";
 import { RestaurantCard } from "@/components/RestaurantCard";
 import { RouletteWheel } from "@/components/RouletteWheel";
 import { SpinButton } from "@/components/SpinButton";
@@ -26,15 +27,18 @@ function SpinPageContent() {
   const lat = parseFloat(searchParams.get("lat") || "0");
   const lng = parseFloat(searchParams.get("lng") || "0");
 
-  const [step, setStep] = useState<"vibe" | "loading" | "spin" | "result">(
-    "vibe",
-  );
+  const [step, setStep] = useState<
+    "location" | "vibe" | "loading" | "spin" | "result"
+  >("location");
   const [selectedVibe, setSelectedVibe] = useState<Vibe | null>(null);
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
   const [winner, setWinner] = useState<Restaurant | null>(null);
   const [vetoedIds, setVetoedIds] = useState<Set<string>>(new Set());
   const [isSpinning, setIsSpinning] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [customLocationLabel, setCustomLocationLabel] = useState<string | null>(
+    null,
+  );
 
   const [mounted, setMounted] = useState(false);
 
@@ -45,6 +49,23 @@ function SpinPageContent() {
   // ... rest of the component ...
 
   if (!mounted) return null; // Avoid hydration mismatch
+
+  const handleLocationSelect = (location: {
+    lat: number;
+    lng: number;
+    label: string;
+  }) => {
+    // We can update the URL params if we want, or just use local state
+    // For now, let's just use the local state passed to getTopPicks
+    // But getTopPicks reads from params currently?
+    // Wait, getTopPicks is called in handleVibeSelect with lat/lng from params.
+    // I need to update the lat/lng variables to come from state if set.
+
+    // Actually, let's push to router to keep URL in sync, which updates the searchParams hook
+    router.replace(`/spin?lat=${location.lat}&lng=${location.lng}`);
+    setCustomLocationLabel(location.label);
+    setStep("vibe");
+  };
 
   const handleVibeSelect = async (vibe: Vibe) => {
     setSelectedVibe(vibe);
@@ -98,15 +119,16 @@ function SpinPageContent() {
   };
 
   const handleReset = () => {
-    if (step === "vibe") {
+    if (step === "location") {
       router.push("/");
     } else {
-      setStep("vibe");
+      setStep("location");
       setSelectedVibe(null);
       setRestaurants([]);
       setWinner(null);
       setVetoedIds(new Set());
       setError(null);
+      setCustomLocationLabel(null);
     }
   };
 
@@ -130,6 +152,27 @@ function SpinPageContent() {
               </motion.div>
             )}
 
+            {step === "location" && (
+              <motion.div
+                key="location"
+                initial={{ opacity: 0, scale: 0.98 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.98 }}
+                className="flex w-full flex-col items-center space-y-8"
+              >
+                <div className="space-y-2 text-center">
+                  <h1 className="text-3xl font-black tracking-tight md:text-4xl">
+                    Where are <span className="text-primary">you</span>?
+                  </h1>
+                  <p className="text-muted-foreground text-sm md:text-base">
+                    We need your location to find the best spots nearby.
+                  </p>
+                </div>
+
+                <LocationSelector onSelect={handleLocationSelect} />
+              </motion.div>
+            )}
+
             {step === "vibe" && (
               <motion.div
                 key="vibe"
@@ -147,7 +190,9 @@ function SpinPageContent() {
                     ?
                   </h1>
                   <p className="text-muted-foreground text-sm md:text-base">
-                    Select a mood to let AI curate your perfect meal.
+                    {customLocationLabel
+                      ? `Searching near ${customLocationLabel}`
+                      : "Select a mood to let AI curate your perfect meal."}
                   </p>
                 </div>
 

@@ -135,3 +135,32 @@ export async function getTopPicks(
   const curated = await curateRestaurants(allRestaurants, vibe);
   return curated;
 }
+
+export async function geocodeLocation(
+  query: string,
+): Promise<{ lat: number; lng: number; label: string } | null> {
+  if (!TOMTOM_API_KEY) throw new Error("TomTom API Key missing");
+
+  const url = `https://api.tomtom.com/search/2/geocode/${encodeURIComponent(query)}.json?key=${TOMTOM_API_KEY}&limit=1`;
+
+  try {
+    const res = await fetch(url);
+    if (!res.ok) {
+      throw new Error(`TomTom API error: ${res.statusText}`);
+    }
+    const data = await res.json();
+
+    if (data.results && data.results.length > 0) {
+      const result = data.results[0];
+      return {
+        lat: result.position.lat,
+        lng: result.position.lon,
+        label: result.address.freeformAddress,
+      };
+    }
+    return null;
+  } catch (error) {
+    console.error("Error geocoding location:", error);
+    return null;
+  }
+}
