@@ -59,7 +59,7 @@ export async function curateRestaurants(
   if (!GEMINI_API_KEY) throw new Error("Gemini API Key missing");
   if (restaurants.length === 0) return [];
 
-  const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+  const model = genAI.getGenerativeModel({ model: "gemini-flash-latest" });
 
   const prompt = `
     You are a local dining expert.
@@ -132,6 +132,7 @@ export async function getTopPicks(
   vibe: Vibe,
 ): Promise<Restaurant[]> {
   const allRestaurants = await searchRestaurants(lat, lng);
+  console.log("All restaurants:", allRestaurants);
   const curated = await curateRestaurants(allRestaurants, vibe);
   return curated;
 }
