@@ -48,13 +48,13 @@ export function ManualRestaurantInput({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const validNames = names.filter((n) => n.trim() !== "");
+    const validNames = names.filter((n) => n && n.trim().length > 0);
     if (validNames.length >= 2) {
       onSubmit(validNames);
     }
   };
 
-  const canSubmit = names.filter((n) => n.trim() !== "").length >= 2;
+  const canSubmit = names.filter((n) => n && n.trim().length > 0).length >= 2;
 
   return (
     <motion.div

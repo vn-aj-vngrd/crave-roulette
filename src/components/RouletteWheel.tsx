@@ -107,7 +107,29 @@ export function RouletteWheel({
                   key={index}
                   className="absolute top-0 left-0 h-full w-full origin-center"
                   style={{
-                    clipPath: `polygon(50% 50%, ${50 + 100 * Math.cos((startAngle * Math.PI) / 180)}% ${50 + 100 * Math.sin((startAngle * Math.PI) / 180)}%, ${50 + 100 * Math.cos(((startAngle + segmentAngle) * Math.PI) / 180)}% ${50 + 100 * Math.sin(((startAngle + segmentAngle) * Math.PI) / 180)}%)`,
+                    clipPath: `polygon(50% 50%, ${
+                      50 + 100 * Math.cos((startAngle * Math.PI) / 180)
+                    }% ${50 + 100 * Math.sin((startAngle * Math.PI) / 180)}%, ${
+                      50 +
+                      100 *
+                        Math.cos(
+                          ((startAngle + segmentAngle / 2) * Math.PI) / 180,
+                        )
+                    }% ${
+                      50 +
+                      100 *
+                        Math.sin(
+                          ((startAngle + segmentAngle / 2) * Math.PI) / 180,
+                        )
+                    }%, ${
+                      50 +
+                      100 *
+                        Math.cos(((startAngle + segmentAngle) * Math.PI) / 180)
+                    }% ${
+                      50 +
+                      100 *
+                        Math.sin(((startAngle + segmentAngle) * Math.PI) / 180)
+                    }%)`,
                     backgroundColor: themeColor.bg,
                   }}
                 >
