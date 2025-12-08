@@ -47,15 +47,15 @@ export function SpinHeader({ step, onBack }: SpinHeaderProps) {
   const showBack = step !== "location";
 
   return (
-    <div className="pointer-events-none fixed top-6 right-0 left-0 z-50 flex justify-center px-4">
-      <motion.div
-        layout
-        initial={{ y: -50, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ type: "spring", stiffness: 300, damping: 30 }}
-        className="border-border/40 bg-background/80 pointer-events-auto flex w-full max-w-2xl flex-col items-center justify-between rounded-3xl border p-2 shadow-lg ring-1 ring-black/5 backdrop-blur-xl dark:ring-white/10"
-      >
-        <div className="flex w-full items-center justify-between px-1">
+    <motion.header
+      layout
+      initial={{ y: -50, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ type: "spring", stiffness: 300, damping: 30 }}
+      className="bg-background/80 fixed top-5 right-0 left-0 z-50 flex w-full justify-center backdrop-blur-md"
+    >
+      <div className="flex w-full max-w-2xl flex-col items-center justify-between p-2 px-4">
+        <div className="flex w-full items-center justify-between">
           <Button
             variant="ghost"
             size="icon"
@@ -90,7 +90,7 @@ export function SpinHeader({ step, onBack }: SpinHeaderProps) {
         </div>
 
         {/* Minimalist Progress Bar */}
-        <div className="mt-2 flex w-full gap-1 px-4 pb-1">
+        <div className="mt-2 flex w-full gap-1 pb-1">
           {steps.map((s, index) => (
             <div
               key={s}
@@ -101,7 +101,7 @@ export function SpinHeader({ step, onBack }: SpinHeaderProps) {
             />
           ))}
         </div>
-      </motion.div>
-    </div>
+      </div>
+    </motion.header>
   );
 }
