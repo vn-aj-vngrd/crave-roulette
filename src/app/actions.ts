@@ -205,36 +205,60 @@ export async function searchSpecificRestaurants(
 
   const results = await Promise.all(
     names.map(async (name) => {
+      // Search with a larger radius (5km) to find specific places
       const url = `https://api.tomtom.com/search/2/search/${encodeURIComponent(
         name,
       )}.json?key=${TOMTOM_API_KEY}&lat=${lat}&lon=${lng}&limit=1&radius=5000&categorySet=7315`;
 
       try {
         const res = await fetch(url);
-        if (!res.ok) return null;
-        const data: TomTomResponse = await res.json();
-        if (data.results && data.results.length > 0) {
-          const result = data.results[0];
-          return {
-            id: result.id,
-            name: result.poi.name,
-            address: result.address.freeformAddress,
-            category: result.poi.categories[0] || "Restaurant",
-            distance: result.dist,
-            lat: result.position.lat,
-            lng: result.position.lon,
-            rating: undefined,
-          } as Restaurant;
+        if (res.ok) {
+          const data: TomTomResponse = await res.json();
+          if (data.results && data.results.length > 0) {
+            const result = data.results[0];
+
+            // Check if the found restaurant roughly matches the user input
+            // This prevents "test1" from turning into a random "Tesco" or "Test Kitchen" unless it's close
+            const resultName = result.poi.name.toLowerCase();
+            const inputName = name.toLowerCase();
+
+            // Simple validation: strictly check if one contains the other
+            const match =
+              resultName.includes(inputName) || inputName.includes(resultName);
+
+            if (match) {
+              return {
+                id: result.id,
+                name: result.poi.name,
+                address: result.address.freeformAddress,
+                category: result.poi.categories[0] || "Restaurant",
+                distance: result.dist,
+                lat: result.position.lat,
+                lng: result.position.lon,
+                rating: undefined,
+              } as Restaurant;
+            }
+          }
         }
-        return null;
       } catch (e) {
         console.error(`Error searching for ${name}:`, e);
-        return null;
       }
+
+      // Fallback for custom entries or API failures
+      return {
+        id: `manual-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+        name: name,
+        address: "Custom Entry",
+        category: "Custom",
+        distance: 0,
+        lat: lat,
+        lng: lng,
+        rating: undefined,
+      } as Restaurant;
     }),
   );
 
-  return results.filter((r) => r !== null) as Restaurant[];
+  return results;
 }
 
 export async function summarizeRestaurants(
@@ -242,6 +266,19 @@ export async function summarizeRestaurants(
 ): Promise<Restaurant[]> {
   if (!GEMINI_API_KEY) throw new Error("Gemini API Key missing");
   if (restaurants.length === 0) return [];
+
+  // Filter out custom entries from the AI analysis
+  const restaurantsToAnalyze = restaurants.filter(
+    (r) => r.category !== "Custom",
+  );
+
+  // If we only have custom entries, return early with static messages
+  if (restaurantsToAnalyze.length === 0) {
+    return restaurants.map((r) => ({
+      ...r,
+      vibeReasoning: "Custom entry. No insights available.",
+    }));
+  }
 
   const model = genAI.getGenerativeModel({ model: "gemini-flash-latest" });
 
@@ -251,7 +288,7 @@ export async function summarizeRestaurants(
     
     Restaurants:
     ${JSON.stringify(
-      restaurants.map((r) => ({
+      restaurantsToAnalyze.map((r) => ({
         id: r.id,
         name: r.name,
         categories: r.category,
@@ -278,6 +315,13 @@ export async function summarizeRestaurants(
 
     if (data.summaries && Array.isArray(data.summaries)) {
       return restaurants.map((r) => {
+        if (r.category === "Custom") {
+          return {
+            ...r,
+            vibeReasoning: "Custom entry. No insights available.",
+          };
+        }
+
         const summary = data.summaries.find((s) => s.restaurantId === r.id);
         return {
           ...r,
@@ -285,12 +329,22 @@ export async function summarizeRestaurants(
         };
       });
     }
-    return restaurants;
+    // Fallback if AI response is malformed
+    return restaurants.map((r) => ({
+      ...r,
+      vibeReasoning:
+        r.category === "Custom"
+          ? "Custom entry. No insights available."
+          : "A great choice!",
+    }));
   } catch (error) {
     console.error("Error summarizing restaurants:", error);
     return restaurants.map((r) => ({
       ...r,
-      vibeReasoning: "A great choice!",
+      vibeReasoning:
+        r.category === "Custom"
+          ? "Custom entry. No insights available."
+          : "A great choice!",
     }));
   }
 }
