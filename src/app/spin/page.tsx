@@ -5,7 +5,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Edit3, RefreshCw, Sparkles, ThumbsDown } from "lucide-react";
+import { Edit3, RefreshCw, Sparkles, ThumbsDown } from "lucide-react";
 
 import { ActionCard } from "@/components/ActionCard";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
@@ -17,8 +17,6 @@ import { SpinButton } from "@/components/SpinButton";
 import { SpinHeader } from "@/components/SpinHeader";
 import { VibeSelector } from "@/components/VibeSelector";
 import { Button } from "@/components/ui/button";
-
-import { cn } from "@/lib/utils";
 
 import { Restaurant } from "@/types/restaurant";
 import { Vibe } from "@/types/vibe";
@@ -83,6 +81,7 @@ function SpinPageContent() {
       label: "Custom List",
       description: "Manually selected spots",
       emoji: "📝",
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } as any);
 
     try {
@@ -289,7 +288,7 @@ function SpinPageContent() {
               >
                 <div className="space-y-2 text-center">
                   <h1 className="text-3xl font-black tracking-tight md:text-4xl">
-                    What's the{" "}
+                    What&apos;s the{" "}
                     <span className="from-primary bg-linear-to-r to-orange-500 bg-clip-text text-transparent">
                       Vibe
                     </span>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import { AnimatePresence, motion } from "framer-motion";
 import { Plus, Trash2 } from "lucide-react";
@@ -15,7 +15,7 @@ interface ManualRestaurantInputProps {
 
 export function ManualRestaurantInput({
   onSubmit,
-  onCancel,
+  onCancel: _onCancel,
 }: ManualRestaurantInputProps) {
   const [names, setNames] = useState<string[]>(["", "", ""]);
   const listRef = useRef<HTMLDivElement>(null);
@@ -128,7 +128,7 @@ export function ManualRestaurantInput({
             className="w-full"
             size="lg"
           >
-            Let's Spin
+            Let&apos;s Spin
           </Button>
         </div>
       </form>

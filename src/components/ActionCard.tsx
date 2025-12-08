@@ -54,6 +54,7 @@ export function ActionCard({
 
   return (
     <Component
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       onClick={!disabled && as === "button" ? (onClick as any) : undefined}
       disabled={disabled}
       initial={{ opacity: 0, scale: 0.95 }}
@@ -68,6 +69,7 @@ export function ActionCard({
         y: { duration: 0.1 },
       }}
       className={finalClassName}
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       {...(props as any)}
     >
       {children}
