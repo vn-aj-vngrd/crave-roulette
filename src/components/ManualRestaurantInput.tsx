@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { AnimatePresence, motion } from "framer-motion";
 import { Plus, Trash2 } from "lucide-react";
@@ -18,10 +18,17 @@ export function ManualRestaurantInput({
   onCancel,
 }: ManualRestaurantInputProps) {
   const [names, setNames] = useState<string[]>(["", "", ""]);
+  const listRef = useRef<HTMLDivElement>(null);
 
   const handleAddRow = () => {
     if (names.length < 12) {
       setNames([...names, ""]);
+      // Scroll to bottom after state update
+      setTimeout(() => {
+        if (listRef.current) {
+          listRef.current.scrollTop = listRef.current.scrollHeight;
+        }
+      }, 100);
     }
   };
 
@@ -63,7 +70,10 @@ export function ManualRestaurantInput({
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="max-h-[300px] space-y-3 overflow-y-auto pr-2">
+        <div
+          ref={listRef}
+          className="max-h-[300px] space-y-3 overflow-y-auto p-1 pr-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           <AnimatePresence>
             {names.map((name, index) => (
               <motion.div
@@ -111,16 +121,13 @@ export function ManualRestaurantInput({
           </Button>
         )}
 
-        <div className="flex gap-4 pt-4">
+        <div className="pt-4">
           <Button
-            type="button"
-            variant="ghost"
-            onClick={onCancel}
-            className="flex-1"
+            type="submit"
+            disabled={!canSubmit}
+            className="w-full"
+            size="lg"
           >
-            Back
-          </Button>
-          <Button type="submit" disabled={!canSubmit} className="flex-1">
             Let's Spin
           </Button>
         </div>
