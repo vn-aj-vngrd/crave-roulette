@@ -1,5 +1,7 @@
+"use client";
+
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Check } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
@@ -7,12 +9,21 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 interface SpinHeaderProps {
-  step: "location" | "vibe" | "loading" | "spin" | "result";
+  step:
+    | "location"
+    | "selection-method"
+    | "vibe"
+    | "manual-input"
+    | "loading"
+    | "spin"
+    | "result";
   onBack: () => void;
 }
 
 const TITLES = {
   location: "Location",
+  "selection-method": "Method",
+  "manual-input": "Custom List",
   vibe: "Choose Vibe",
   loading: "Curating",
   spin: "Spin",
@@ -21,7 +32,19 @@ const TITLES = {
 
 export function SpinHeader({ step, onBack }: SpinHeaderProps) {
   const steps = ["location", "vibe", "spin", "result"];
-  const currentStepIndex = steps.indexOf(step === "loading" ? "vibe" : step);
+
+  let currentStepIndex = 0;
+  if (step === "location") currentStepIndex = 0;
+  else if (
+    step === "selection-method" ||
+    step === "manual-input" ||
+    step === "vibe"
+  )
+    currentStepIndex = 1;
+  else if (step === "loading" || step === "spin") currentStepIndex = 2;
+  else if (step === "result") currentStepIndex = 3;
+
+  const showBack = step !== "location";
 
   return (
     <div className="pointer-events-none fixed top-6 right-0 left-0 z-50 flex justify-center px-4">
@@ -36,8 +59,14 @@ export function SpinHeader({ step, onBack }: SpinHeaderProps) {
           <Button
             variant="ghost"
             size="icon"
-            onClick={onBack}
-            className="hover:bg-secondary/80 h-10 w-10 rounded-full transition-colors"
+            onClick={showBack ? onBack : undefined}
+            className={cn(
+              "h-10 w-10 rounded-full transition-colors",
+              showBack
+                ? "hover:bg-secondary/80"
+                : "cursor-default opacity-0 hover:bg-transparent",
+            )}
+            disabled={!showBack}
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>
@@ -67,7 +96,7 @@ export function SpinHeader({ step, onBack }: SpinHeaderProps) {
               key={s}
               className={cn(
                 "h-1 flex-1 rounded-full transition-all duration-500",
-                index <= currentStepIndex ? "bg-primary" : "bg-secondary/50",
+                index <= currentStepIndex ? "bg-primary" : "bg-primary/20",
               )}
             />
           ))}

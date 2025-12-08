@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { ActionCard } from "@/components/ActionCard";
 
 import { cn } from "@/lib/utils";
 
@@ -15,25 +15,20 @@ export function VibeSelector({ selectedVibe, onSelect }: VibeSelectorProps) {
   return (
     <div className="grid w-full max-w-2xl grid-cols-2 gap-6 sm:grid-cols-3">
       {VIBE_OPTIONS.map((vibe, index) => (
-        <motion.button
+        <ActionCard
           key={vibe.id}
+          isActive={selectedVibe?.id === vibe.id}
+          onClick={() => onSelect(vibe)}
+          className="p-6"
+          hoverScale={1.05}
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{
             opacity: { delay: index * 0.03, duration: 0.4 },
             layout: { duration: 0.2 },
-            scale: { duration: 0.1 }, // Instant hover
-            y: { duration: 0.1 }, // Instant hover
+            scale: { duration: 0.1 },
+            y: { duration: 0.1 },
           }}
-          whileHover={{ scale: 1.05, y: -5 }}
-          whileTap={{ scale: 0.98 }}
-          onClick={() => onSelect(vibe)}
-          className={cn(
-            "group relative flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border p-6 text-center shadow-sm transition-all duration-300 hover:shadow-md",
-            selectedVibe?.id === vibe.id
-              ? "border-primary bg-primary/10 text-primary ring-primary shadow-primary/20 ring-2"
-              : "border-border/50 bg-background/60 hover:bg-background/80 hover:border-primary/30 backdrop-blur-sm",
-          )}
         >
           <div
             className={cn(
@@ -53,7 +48,7 @@ export function VibeSelector({ selectedVibe, onSelect }: VibeSelectorProps) {
           <p className="text-muted-foreground line-clamp-2 text-xs leading-relaxed font-medium">
             {vibe.description}
           </p>
-        </motion.button>
+        </ActionCard>
       ))}
     </div>
   );

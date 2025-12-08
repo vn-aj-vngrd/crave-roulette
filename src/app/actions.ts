@@ -195,3 +195,102 @@ export async function reverseGeocode(
     return null;
   }
 }
+
+export async function searchSpecificRestaurants(
+  names: string[],
+  lat: number,
+  lng: number,
+): Promise<Restaurant[]> {
+  if (!TOMTOM_API_KEY) throw new Error("TomTom API Key missing");
+
+  const results = await Promise.all(
+    names.map(async (name) => {
+      const url = `https://api.tomtom.com/search/2/search/${encodeURIComponent(
+        name,
+      )}.json?key=${TOMTOM_API_KEY}&lat=${lat}&lon=${lng}&limit=1&radius=5000&categorySet=7315`;
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        const data: TomTomResponse = await res.json();
+        if (data.results && data.results.length > 0) {
+          const result = data.results[0];
+          return {
+            id: result.id,
+            name: result.poi.name,
+            address: result.address.freeformAddress,
+            category: result.poi.categories[0] || "Restaurant",
+            distance: result.dist,
+            lat: result.position.lat,
+            lng: result.position.lon,
+            rating: undefined,
+          } as Restaurant;
+        }
+        return null;
+      } catch (e) {
+        console.error(`Error searching for ${name}:`, e);
+        return null;
+      }
+    }),
+  );
+
+  return results.filter((r) => r !== null) as Restaurant[];
+}
+
+export async function summarizeRestaurants(
+  restaurants: Restaurant[],
+): Promise<Restaurant[]> {
+  if (!GEMINI_API_KEY) throw new Error("Gemini API Key missing");
+  if (restaurants.length === 0) return [];
+
+  const model = genAI.getGenerativeModel({ model: "gemini-flash-latest" });
+
+  const prompt = `
+    You are a local dining expert.
+    I have a list of restaurants.
+    
+    Restaurants:
+    ${JSON.stringify(
+      restaurants.map((r) => ({
+        id: r.id,
+        name: r.name,
+        categories: r.category,
+      })),
+    )}
+    
+    Task:
+    1. Write a short, punchy 1-sentence "vibe check" or summary for each restaurant. Why is it good?
+    2. Return a JSON object with a "summaries" array.
+    3. Each item in the array must have:
+       - "restaurantId": string (matching the input id)
+       - "summary": string
+    
+    Return ONLY valid JSON.
+  `;
+
+  try {
+    const result = await model.generateContent(prompt);
+    const response = await result.response;
+    const text = response.text();
+    const jsonString = text.replace(/```json\n|\n```/g, "").trim();
+    const data: { summaries: { restaurantId: string; summary: string }[] } =
+      JSON.parse(jsonString);
+
+    if (data.summaries && Array.isArray(data.summaries)) {
+      return restaurants.map((r) => {
+        const summary = data.summaries.find((s) => s.restaurantId === r.id);
+        return {
+          ...r,
+          vibeReasoning: summary?.summary || "A great local spot!",
+        };
+      });
+    }
+    return restaurants;
+  } catch (error) {
+    console.error("Error summarizing restaurants:", error);
+    return restaurants.map((r) => ({
+      ...r,
+      vibeReasoning: "A great choice!",
+    }));
+  }
+}

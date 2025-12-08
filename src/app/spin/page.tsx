@@ -5,10 +5,12 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, RefreshCw, ThumbsDown } from "lucide-react";
+import { Check, Edit3, RefreshCw, Sparkles, ThumbsDown } from "lucide-react";
 
+import { ActionCard } from "@/components/ActionCard";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { LocationSelector } from "@/components/LocationSelector";
+import { ManualRestaurantInput } from "@/components/ManualRestaurantInput";
 import { RestaurantCard } from "@/components/RestaurantCard";
 import { RouletteWheel } from "@/components/RouletteWheel";
 import { SpinButton } from "@/components/SpinButton";
@@ -21,7 +23,20 @@ import { cn } from "@/lib/utils";
 import { Restaurant } from "@/types/restaurant";
 import { Vibe } from "@/types/vibe";
 
-import { getTopPicks } from "@/app/actions";
+import {
+  getTopPicks,
+  searchSpecificRestaurants,
+  summarizeRestaurants,
+} from "@/app/actions";
+
+type Step =
+  | "location"
+  | "selection-method"
+  | "vibe"
+  | "manual-input"
+  | "loading"
+  | "spin"
+  | "result";
 
 function SpinPageContent() {
   const searchParams = useSearchParams();
@@ -29,9 +44,7 @@ function SpinPageContent() {
   const lat = parseFloat(searchParams.get("lat") || "0");
   const lng = parseFloat(searchParams.get("lng") || "0");
 
-  const [step, setStep] = useState<
-    "location" | "vibe" | "loading" | "spin" | "result"
-  >("location");
+  const [step, setStep] = useState<Step>("location");
   const [selectedVibe, setSelectedVibe] = useState<Vibe | null>(null);
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
   const [winner, setWinner] = useState<Restaurant | null>(null);
@@ -57,16 +70,43 @@ function SpinPageContent() {
     lng: number;
     label: string;
   }) => {
-    // We can update the URL params if we want, or just use local state
-    // For now, let's just use the local state passed to getTopPicks
-    // But getTopPicks reads from params currently?
-    // Wait, getTopPicks is called in handleVibeSelect with lat/lng from params.
-    // I need to update the lat/lng variables to come from state if set.
-
-    // Actually, let's push to router to keep URL in sync, which updates the searchParams hook
     router.replace(`/spin?lat=${location.lat}&lng=${location.lng}`);
     setCustomLocationLabel(location.label);
-    setStep("vibe");
+    setStep("selection-method");
+  };
+
+  const handleManualSubmit = async (names: string[]) => {
+    setStep("loading");
+    setError(null);
+    setSelectedVibe({
+      id: "manual",
+      label: "Custom List",
+      description: "Manually selected spots",
+      emoji: "📝",
+    } as any);
+
+    try {
+      // 1. Search for details
+      const foundRestaurants = await searchSpecificRestaurants(names, lat, lng);
+
+      if (foundRestaurants.length < 2) {
+        setError(
+          "We couldn't find enough valid restaurants from your list. Please check the spelling and try again.",
+        );
+        setStep("manual-input");
+        return;
+      }
+
+      // 2. AI Summary
+      const curated = await summarizeRestaurants(foundRestaurants);
+
+      setRestaurants(curated);
+      setStep("spin");
+    } catch (err) {
+      console.error(err);
+      setError("Something went wrong processing your list. Please try again.");
+      setStep("manual-input");
+    }
   };
 
   const handleVibeSelect = async (vibe: Vibe) => {
@@ -123,6 +163,10 @@ function SpinPageContent() {
   const handleReset = () => {
     if (step === "location") {
       router.push("/");
+    } else if (step === "selection-method") {
+      setStep("location");
+    } else if (step === "vibe" || step === "manual-input") {
+      setStep("selection-method");
     } else {
       setStep("location");
       setSelectedVibe(null);
@@ -172,6 +216,66 @@ function SpinPageContent() {
                 </div>
 
                 <LocationSelector onSelect={handleLocationSelect} />
+              </motion.div>
+            )}
+
+            {step === "selection-method" && (
+              <motion.div
+                key="selection-method"
+                initial={{ opacity: 0, scale: 0.98 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.98 }}
+                className="flex w-full flex-col items-center space-y-8"
+              >
+                <div className="space-y-2 text-center">
+                  <h1 className="text-3xl font-black tracking-tight md:text-4xl">
+                    How should we <span className="text-primary">choose</span>?
+                  </h1>
+                  <p className="text-muted-foreground text-sm md:text-base">
+                    Let AI curate based on vibe, or enter your own list.
+                  </p>
+                </div>
+
+                <div className="grid w-full gap-4 md:grid-cols-2">
+                  <ActionCard onClick={() => setStep("vibe")} className="p-8">
+                    <div className="bg-primary/10 text-primary mb-6 flex h-16 w-16 items-center justify-center rounded-full text-2xl">
+                      <Sparkles className="h-8 w-8" />
+                    </div>
+                    <h3 className="mb-2 text-xl font-bold">Vibe Match</h3>
+                    <p className="text-muted-foreground text-sm">
+                      Select a mood and let AI find the perfect hidden gems for
+                      you.
+                    </p>
+                  </ActionCard>
+
+                  <ActionCard
+                    onClick={() => setStep("manual-input")}
+                    className="p-8"
+                  >
+                    <div className="bg-secondary text-secondary-foreground mb-6 flex h-16 w-16 items-center justify-center rounded-full text-2xl">
+                      <Edit3 className="h-8 w-8" />
+                    </div>
+                    <h3 className="mb-2 text-xl font-bold">Manual Entry</h3>
+                    <p className="text-muted-foreground text-sm">
+                      Enter your own candidates and let the wheel decide.
+                    </p>
+                  </ActionCard>
+                </div>
+              </motion.div>
+            )}
+
+            {step === "manual-input" && (
+              <motion.div
+                key="manual-input"
+                initial={{ opacity: 0, scale: 0.98 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.98 }}
+                className="flex w-full flex-col items-center space-y-8"
+              >
+                <ManualRestaurantInput
+                  onSubmit={handleManualSubmit}
+                  onCancel={() => setStep("selection-method")}
+                />
               </motion.div>
             )}
 

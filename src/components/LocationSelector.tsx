@@ -1,14 +1,10 @@
-"use client";
-
 import { useState } from "react";
 
-import { motion } from "framer-motion";
 import { Loader2, MapPin, Search } from "lucide-react";
 
+import { ActionCard } from "@/components/ActionCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-
-import { cn } from "@/lib/utils";
 
 import { useGeolocation } from "@/hooks/useGeolocation";
 
@@ -32,12 +28,10 @@ export function LocationSelector({ onSelect }: LocationSelectorProps) {
         if (result) {
           onSelect(result);
         } else {
-          // Fallback if reverse geocoding fails
           onSelect({ lat, lng, label: "Current Location" });
         }
       } catch (error) {
         console.error(error);
-        // Fallback on error
         onSelect({ lat, lng, label: "Current Location" });
       } finally {
         setIsGeocoding(false);
@@ -70,20 +64,10 @@ export function LocationSelector({ onSelect }: LocationSelectorProps) {
   return (
     <div className="grid w-full max-w-2xl gap-6 md:grid-cols-2">
       {/* Current Location Card */}
-      <motion.button
-        initial={{ opacity: 0, x: -20 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.4 }}
-        whileHover={{ scale: 1.02, y: -5 }}
-        whileTap={{ scale: 0.98 }}
+      <ActionCard
         onClick={handleCurrentLocation}
         disabled={geoLoading || !!geoError || isGeocoding}
-        className={cn(
-          "group relative flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border p-8 text-center shadow-sm transition-all duration-300 hover:shadow-md",
-          "border-primary/20 bg-primary/5 hover:bg-primary/10 hover:border-primary/50",
-          (geoLoading || !!geoError || isGeocoding) &&
-            "cursor-not-allowed opacity-50",
-        )}
+        className="border-primary/20 bg-primary/5 hover:bg-primary/10 hover:border-primary/50"
       >
         <div className="bg-primary/20 text-primary mb-6 flex h-16 w-16 items-center justify-center rounded-full transition-transform duration-300 group-hover:scale-110">
           {geoLoading ? (
@@ -100,15 +84,10 @@ export function LocationSelector({ onSelect }: LocationSelectorProps) {
         <p className="text-muted-foreground text-sm font-medium">
           {geoError ? "Location unavailable" : "Use your GPS position"}
         </p>
-      </motion.button>
+      </ActionCard>
 
       {/* Custom Location Card */}
-      <motion.div
-        initial={{ opacity: 0, x: 20 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.4, delay: 0.1 }}
-        className="border-border/50 bg-background/60 relative flex flex-col items-center justify-center overflow-hidden rounded-2xl border p-8 text-center shadow-sm backdrop-blur-sm"
-      >
+      <ActionCard as="div">
         <div className="bg-secondary/50 text-foreground mb-6 flex h-16 w-16 items-center justify-center rounded-full transition-transform duration-300">
           <Search className="h-8 w-8" />
         </div>
@@ -153,7 +132,7 @@ export function LocationSelector({ onSelect }: LocationSelectorProps) {
             </p>
           )}
         </form>
-      </motion.div>
+      </ActionCard>
     </div>
   );
 }
