@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 import { useGeolocation } from "@/hooks/useGeolocation";
 
-import { geocodeLocation } from "@/app/actions";
+import { geocodeLocation, reverseGeocode } from "@/app/actions";
 
 interface LocationSelectorProps {
   onSelect: (location: { lat: number; lng: number; label: string }) => void;
@@ -24,9 +24,24 @@ export function LocationSelector({ onSelect }: LocationSelectorProps) {
   const [isGeocoding, setIsGeocoding] = useState(false);
   const [geocodeError, setGeocodeError] = useState<string | null>(null);
 
-  const handleCurrentLocation = () => {
+  const handleCurrentLocation = async () => {
     if (lat && lng) {
-      onSelect({ lat, lng, label: "Current Location" });
+      setIsGeocoding(true);
+      try {
+        const result = await reverseGeocode(lat, lng);
+        if (result) {
+          onSelect(result);
+        } else {
+          // Fallback if reverse geocoding fails
+          onSelect({ lat, lng, label: "Current Location" });
+        }
+      } catch (error) {
+        console.error(error);
+        // Fallback on error
+        onSelect({ lat, lng, label: "Current Location" });
+      } finally {
+        setIsGeocoding(false);
+      }
     }
   };
 
@@ -62,11 +77,12 @@ export function LocationSelector({ onSelect }: LocationSelectorProps) {
         whileHover={{ scale: 1.02, y: -5 }}
         whileTap={{ scale: 0.98 }}
         onClick={handleCurrentLocation}
-        disabled={geoLoading || !!geoError}
+        disabled={geoLoading || !!geoError || isGeocoding}
         className={cn(
           "group relative flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border p-8 text-center shadow-sm transition-all duration-300 hover:shadow-md",
           "border-primary/20 bg-primary/5 hover:bg-primary/10 hover:border-primary/50",
-          (geoLoading || !!geoError) && "cursor-not-allowed opacity-50",
+          (geoLoading || !!geoError || isGeocoding) &&
+            "cursor-not-allowed opacity-50",
         )}
       >
         <div className="bg-primary/20 text-primary mb-6 flex h-16 w-16 items-center justify-center rounded-full transition-transform duration-300 group-hover:scale-110">

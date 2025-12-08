@@ -165,3 +165,33 @@ export async function geocodeLocation(
     return null;
   }
 }
+
+export async function reverseGeocode(
+  lat: number,
+  lng: number,
+): Promise<{ lat: number; lng: number; label: string } | null> {
+  if (!TOMTOM_API_KEY) throw new Error("TomTom API Key missing");
+
+  const url = `https://api.tomtom.com/search/2/reverseGeocode/${lat},${lng}.json?key=${TOMTOM_API_KEY}`;
+
+  try {
+    const res = await fetch(url);
+    if (!res.ok) {
+      throw new Error(`TomTom API error: ${res.statusText}`);
+    }
+    const data = await res.json();
+
+    if (data.addresses && data.addresses.length > 0) {
+      const result = data.addresses[0];
+      return {
+        lat: lat,
+        lng: lng,
+        label: result.address.freeformAddress,
+      };
+    }
+    return null;
+  } catch (error) {
+    console.error("Error reverse geocoding location:", error);
+    return null;
+  }
+}
